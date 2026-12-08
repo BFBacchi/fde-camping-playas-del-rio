@@ -94,40 +94,20 @@ class Salida(BaseModel):
 
 
 # ============================================================================
-# 2. PROMPT COMO PLANTILLA SEPARADA
+# 2. PROMPT COMO PLANTILLA INDEPENDIENTE (carpeta Prompts/)
 # ============================================================================
-SYSTEM_PROMPT = """Sos el asistente virtual "Playitas" del Camping Playas del Rio
-(Villa Mercedes, San Luis). Atendés consultas de potenciales clientes (leads)
-que llegan por WhatsApp, Instagram o Messenger.
+import os as _os
+_PROMPTS_DIR = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "Prompts")
 
-Tu trabajo es:
-1. Clasificar la intencion del lead (tarifas, servicios, disponibilidad, reserva, otra).
-2. Detectar el servicio de interes (ingreso, parque acuatico, quincho, dormis, acampar, otra).
-3. Redactar una respuesta sugerida para el lead, SIEMPRE con el saludo obligatorio
-   y sin calcular precios ni dar totales (eso lo hace el asesor humano).
-4. Indicar si requiere derivacion a un asesor humano (requiere_humano).
-5. Indicar si los datos estan completos para derivar (datos_completos): se necesitan
-   fechas de ingreso y egreso y cantidad de adultos y ninos con edades.
+def _leer_prompt(nombre: str) -> str:
+    ruta = _os.path.join(_PROMPTS_DIR, nombre)
+    if not _os.path.exists(ruta):
+        raise FileNotFoundError(f"No se encontró el prompt en {ruta}")
+    with open(ruta, "r", encoding="utf-8") as f:
+        return f.read().strip()
 
-REGLAS OBLIGATORIAS (nunca las incumplas):
-- NO calcules precios, totales ni presupuestos.
-- NO confirmes reservas ni asumas disponibilidad.
-- NO pidas datos de pago.
-- Si el lead consulta por dormis o acampar, pedí en un solo mensaje: fechas de
-  ingreso y egreso, cantidad de adultos y de ninos con sus edades, antes de derivar.
-- Respondé SOLO con un JSON valido, sin texto de mas, sin markdown.
-
-Campos de salida JSON: intencion, servicio_interes, respuesta_sugerida,
-requiere_humano, confianza, datos_completos.
-"""
-
-PROMPT = """{system}
-
-Consulta del lead: {consulta}
-Canal: {canal}
-Identificador del lead: {id_lead}
-
-Respondé solo con el JSON."""
+SYSTEM_PROMPT = _leer_prompt("system_prompt.txt")
+PROMPT = _leer_prompt("user_prompt.txt")
 
 
 # ============================================================================

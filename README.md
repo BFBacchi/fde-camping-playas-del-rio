@@ -57,13 +57,24 @@ src/motor.py          # motor LLM (contrato Pydantic, llamada al modelo, medici�
    python src/motor.py
    ```
 
+## Estructura de prompts (trazabilidad)
+
+Los prompts ya no están embebidos dentro de `src/motor.py`. Viven en la carpeta
+`Prompts/`:
+
+- `Prompts/system_prompt.txt` — instrucciones del sistema (reglas obligatorias).
+- `Prompts/user_prompt.txt` — plantilla de usuario con placeholders `{consulta}`, `{canal}`, `{id_lead}`.
+
+Esto permite probar distintos prompts sin tocar el código del motor y mantener
+trazabilidad de cada cambio de prompt.
+
 ## Qué hace el motor
 
 - **Contrato de datos (Pydantic):** clases `Entrada` y `Salida` con al menos 3 reglas de
   validación (Enum, patrón de formato, rango, largo mínimo).
-- **Llamada real al modelo:** usa Groq (`llama-3.1-8b-instant`) con la clave en una
-  variable de entorno. El prompt es una plantilla separada, no está pegado dentro de la
-  función de llamada.
+- **Llamada real al modelo:** usa Groq (`qwen/qwen3.8-27b`) con la clave en una
+  variable de entorno (`GROQ_API_KEY`). El prompt es una plantilla independiente en la
+  carpeta `Prompts/`, no está pegado dentro de la función de llamada.
 - **Validación:** la respuesta del modelo se valida contra `Salida`.
 - **Medición:** tokens del campo `usage` de la API, costo en USD (precios publicados del
   modelo) y latencia en milisegundos.

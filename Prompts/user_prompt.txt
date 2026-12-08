@@ -1,0 +1,5 @@
+Consulta del lead: {consulta}
+Canal: {canal}
+Identificador del lead: {id_lead}
+
+Respondé solo con el JSON.
